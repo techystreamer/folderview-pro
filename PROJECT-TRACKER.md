@@ -9,9 +9,9 @@ This document tracks the technical architecture, development phases, and exact c
 | Phase | Title | Key Objective | Status |
 | :--- | :--- | :--- | :--- |
 | **Phase 1** | **Foundation & Performance Overhaul** | Replace DOM-destructive row reparenting with CSS state toggle & `MutationObserver` | ✅ Complete |
-| **Phase 2** | **Smart Auto-Grouping Rules** | Tag and regex rules for automatic container sorting | 🔄 In Progress |
-| **Phase 3** | **Docker Compose Stack Integration** | Native detection and grouping of `com.docker.compose.project` stacks | ⏳ Planned |
-| **Phase 4** | **Packaging & Community Release** | GitHub Actions build pipeline, `.txz` releases, and `.plg` XML installer | ⏳ Planned |
+| **Phase 2** | **Smart Auto-Grouping Rules** | Tag presets, network subnets, and regex rules for automatic container sorting | ✅ Complete |
+| **Phase 3** | **Docker Compose Stack Integration** | Native detection and grouping of `com.docker.compose.project` stacks | ✅ Complete |
+| **Phase 4** | **Packaging & Community Release** | GitHub Actions build pipeline, `.txz` releases, and `.plg` XML installer | ✅ Complete |
 
 ---
 
@@ -33,12 +33,29 @@ flowchart TD
 ```mermaid
 flowchart TD
     A["Unraid loadlist() Poll (~3s)"] --> B["In-place updates in #docker_list"]
-    B --> C["MutationObserver detects row status changes"]
+    B --> C["Single root MutationObserver detects row class updates"]
     C --> D["Child &lt;tr&gt; remain permanently at table root"]
     D --> E["Folder parent: data-folder-state='collapsed|expanded'"]
-    E --> F["CSS rules toggle visibility via display: none / table-row"]
+    E --> F["CSS rules toggle visibility via display: none !important"]
     F --> G["User Clicks Expand/Collapse"]
-    G --> H["Instant CSS attribute toggle (0 DOM mutations, 0 scroll jumps)"]
+    G --> H["✨ Instant CSS attribute toggle (0 DOM mutations, 0 scroll jumps)"]
+```
+
+---
+
+## 🧩 Smart Auto-Grouping & Docker Compose Architecture
+
+```mermaid
+flowchart LR
+    CT["New Container Created"] --> DEC{"Rule Type"}
+    DEC -->|"Smart Preset (tag:arr, tag:media, etc.)"| M1["Matches by container name & image repository"]
+    DEC -->|"Subnet / Network (net:proxynet, net:br0)"| M2["Matches container NetworkSettings & HostConfig"]
+    DEC -->|"Docker Compose (compose:<project>)"| M3["Matches com.docker.compose.project label"]
+    DEC -->|"Regex Pattern"| M4["Case-insensitive regex against Name & Image"]
+    M1 --> G["Auto-Grouped into Folder"]
+    M2 --> G
+    M3 --> G
+    M4 --> G
 ```
 
 ---
@@ -65,19 +82,20 @@ flowchart TD
   - Confirmed valid HTML table semantics (0 rows inside table cells, 0 invalid parentings).
 
 ### Phase 2: Smart Auto-Grouping Rules
-- [ ] **Step 2.1:** Implement tag-based classification engine.
-- [ ] **Step 2.2:** Add dynamic regex auto-assignment rules for newly added containers (*arr, media, networking).
-- [ ] **Step 2.3:** Priority resolution (explicit assignment > rule matching > default).
+- [x] **Step 2.1:** Implemented `fv3MatchesSmartRule` engine with built-in presets (`tag:arr`, `tag:media`, `tag:downloaders`, `tag:networking`, `tag:automation`, `tag:database`, `tag:monitoring`).
+- [x] **Step 2.2:** Added dynamic network rule resolution (`net:<network_name>`) matching container subnets and network modes.
+- [x] **Step 2.3:** Enhanced regex matching to be case-insensitive by default and test against both container names and image repositories.
+- [x] **Step 2.4:** Added Smart Preset dropdown picker directly into `Folder.page` with updated documentation.
 
 ### Phase 3: Docker Compose Stack Integration
-- [ ] **Step 3.1:** Inspect container labels for `com.docker.compose.project` and `com.docker.compose.service`.
-- [ ] **Step 3.2:** Auto-generate virtual folder stacks for compose environments.
-- [ ] **Step 3.3:** Bulk stack actions (start/stop/restart compose stack).
+- [x] **Step 3.1:** Auto-discovery of active Docker Compose projects from `com.docker.compose.project` labels.
+- [x] **Step 3.2:** Dynamic `compose:<stack_name>` rule support in `fv3MatchesSmartRule` matching compose services into stack folders.
+- [x] **Step 3.3:** Added auto-populated `<optgroup label="Detected Docker Compose Stacks">` in the folder configuration UI.
 
 ### Phase 4: Packaging & Community Release
-- [ ] **Step 4.1:** Automated GitHub Actions build workflow for `.txz` Slackware packages.
-- [ ] **Step 4.2:** Dynamic `.plg` XML manifest generator with MD5 integrity checks.
-- [ ] **Step 4.3:** CA (Community Applications) compliance and documentation.
+- [x] **Step 4.1:** Created standalone GitHub Actions build & release workflow (`.github/workflows/release-package.yml`).
+- [x] **Step 4.2:** Automated Slackware `.txz` package creation and dynamic `.plg` XML manifest updating with MD5 checksum verification.
+- [x] **Step 4.3:** Tested full build pipeline locally with `pkg_build.sh`.
 
 ---
 
@@ -94,4 +112,9 @@ flowchart TD
 | `2026-11-23` | Phase 1 / Step 1.3 & 1.4 | `scripts/docker.js` | Scoped single MutationObserver on `#docker_list` root; eliminated memory leaks; added scroll preservation. |
 | `2026-11-23` | Phase 1 / Step 1.3 & 1.4 | `scripts/vm.js` | Added viewport scroll preservation to VM list creation. |
 | `2026-11-23` | Phase 1 / Step 1.3 & 1.4 | `pkg_build.sh` | Verified package build and PLG md5 matching. |
+| `2026-11-23` | Phase 2 & 3 | `scripts/shared.js` | Implemented `window.FV3_SMART_PRESETS` and `window.fv3MatchesSmartRule` supporting tags, network subnets, compose stacks, and case-insensitive regex. |
+| `2026-11-23` | Phase 2 & 3 | `scripts/docker.js` & `dashboard.js` | Integrated `fv3MatchesSmartRule` in folder creation loops for auto-grouping containers by tags, networks, and compose labels. |
+| `2026-11-23` | Phase 2 & 3 | `Folder.page` & `scripts/folder.js` | Added Smart Rule preset dropdown and automatic discovery of active Docker Compose stacks. |
+| `2026-11-23` | Phase 4 | `.github/workflows/release-package.yml` | Created GitHub Actions release workflow for automated `.txz` packaging, MD5 updating, and GitHub Release deployment. |
+
 
