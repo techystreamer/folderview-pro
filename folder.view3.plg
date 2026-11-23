@@ -7,7 +7,7 @@
 <!ENTITY plugdir "/usr/local/emhttp/plugins/&name;">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
 <!ENTITY version "2026.11.23">
-<!ENTITY md5 "c3e9aa6c9834e9cc9872e0651e5c32ac">
+<!ENTITY md5 "9ac382fab8a0b16bd10a27850bdb2f53">
 <!ENTITY pkgname "&name;-&version;-x86_64-1">
 ]>
 
