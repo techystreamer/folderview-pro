@@ -7,7 +7,7 @@
 <!ENTITY plugdir "/usr/local/emhttp/plugins/&name;">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
 <!ENTITY version "2026.11.23">
-<!ENTITY md5 "d91e2a1f7415486f64956000fca1da5e">
+<!ENTITY md5 "bf869c5ef19a3a102b800889f469b8fe">
 <!ENTITY pkgname "&name;-&version;-x86_64-1">
 ]>
 
@@ -730,7 +730,6 @@ After updating, hard-refresh your browser (Ctrl/Cmd+Shift+R) and clear its cache
 
     <!-- Package archive -->
     <FILE Name="/boot/config/plugins/&name;/&pkgname;.txz" Run="upgradepkg --install-new --reinstall">
-        <URL>https://github.com/&github;/releases/download/v&version;/&pkgname;.txz</URL>
         <MD5>&md5;</MD5>
     </FILE>
 
