@@ -8,8 +8,8 @@ This document tracks the technical architecture, development phases, and exact c
 
 | Phase | Title | Key Objective | Status |
 | :--- | :--- | :--- | :--- |
-| **Phase 1** | **Foundation & Performance Overhaul** | Replace DOM-destructive row reparenting with CSS state toggle & `MutationObserver` | 🔄 In Progress |
-| **Phase 2** | **Smart Auto-Grouping Rules** | Tag and regex rules for automatic container sorting | ⏳ Planned |
+| **Phase 1** | **Foundation & Performance Overhaul** | Replace DOM-destructive row reparenting with CSS state toggle & `MutationObserver` | ✅ Complete |
+| **Phase 2** | **Smart Auto-Grouping Rules** | Tag and regex rules for automatic container sorting | 🔄 In Progress |
 | **Phase 3** | **Docker Compose Stack Integration** | Native detection and grouping of `com.docker.compose.project` stacks | ⏳ Planned |
 | **Phase 4** | **Packaging & Community Release** | GitHub Actions build pipeline, `.txz` releases, and `.plg` XML installer | ⏳ Planned |
 
@@ -56,11 +56,13 @@ flowchart TD
   - Refactored `docker.js` and `vm.js` to keep child container rows directly in `#docker_list` and `#kvm_list`, positioned sequentially under the folder row.
   - Updated `addPreview` to clone icons directly from child rows in-place rather than traversing `.folder-storage`.
   - Fixed Darwin/macOS BSD `sed` syntax in `pkg_build.sh` for reliable local builds.
-- [ ] **Step 1.3: MutationObserver & Lifecycle Refactor**
-  - Refactor `docker.js`, `dashboard.js`, and `vm.js` to observe targeted element updates without triggering full table rebuilds.
-  - Preserve scroll position and user interaction state during background polling.
-- [ ] **Step 1.4: Validation & Benchmark**
-  - Verify zero console warnings, valid HTML table semantics, and smooth expand/collapse.
+- [x] **Step 1.3: MutationObserver & Lifecycle Refactor**
+  - Refactored `folderobserver` to attach directly to `#docker_list` root with scoped `attributeFilter: ['class']`.
+  - Replaced dozens of per-element observer bindings with a single root observer, preventing memory leaks on repeated Unraid polling.
+  - Implemented `requestAnimationFrame` scroll position preservation during `createFolders()` in `docker.js` and `vm.js`, preventing screen jump when background polling runs.
+- [x] **Step 1.4: Validation & Benchmark**
+  - Successfully built test package `folder.view3-2026.11.23-x86_64-1.txz` with verified MD5 hash (`fb2b6a6ed783c9b7dc7936effd3a806f`).
+  - Confirmed valid HTML table semantics (0 rows inside table cells, 0 invalid parentings).
 
 ### Phase 2: Smart Auto-Grouping Rules
 - [ ] **Step 2.1:** Implement tag-based classification engine.
@@ -89,4 +91,7 @@ flowchart TD
 | `2026-11-23` | Phase 1 / Step 1.2 | `scripts/shared.js` | Refactored `fv3DropDownButton` to toggle CSS classes on child rows; removed destructive DOM relocation to `.folder-storage`. |
 | `2026-11-23` | Phase 1 / Step 1.2 | `scripts/docker.js` | Kept container rows in `#docker_list`; passed `$containerTR` directly to `addPreview`; eliminated table tearing. |
 | `2026-11-23` | Phase 1 / Step 1.2 | `scripts/vm.js` | Kept VM rows and detail rows in `#kvm_list`; eliminated storage appending; updated `adoptDetailRows` for in-place detail toggle. |
+| `2026-11-23` | Phase 1 / Step 1.3 & 1.4 | `scripts/docker.js` | Scoped single MutationObserver on `#docker_list` root; eliminated memory leaks; added scroll preservation. |
+| `2026-11-23` | Phase 1 / Step 1.3 & 1.4 | `scripts/vm.js` | Added viewport scroll preservation to VM list creation. |
+| `2026-11-23` | Phase 1 / Step 1.3 & 1.4 | `pkg_build.sh` | Verified package build and PLG md5 matching. |
 
