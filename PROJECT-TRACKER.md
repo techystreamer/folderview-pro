@@ -108,6 +108,9 @@ flowchart LR
 - **Issue 2: Folders Appear but Dockers Not Assigned (Empty Folders)**
   - *Cause:* Legacy `docker.folderfolders.backup.json` wraps folders under a top-level `"folders"` key alongside `"foldersVersion"` and `"settings"`. Copying this raw file to `/boot/config/plugins/folder.view3/docker.json` caused FolderView to treat the top-level keys as empty folders (`folders`, `settings`), ignoring the real folders nested underneath.
   - *Fix:* Run the migration command to lift nested folders up to the root level, clean `ct-` prefixes from container arrays, and map preview settings.
+- **Issue 3: Mover Handles Hidden & Drag-and-Drop Not Initialized**
+  - *Cause:* Unraid 6.12+ / 7.x table sorting hides `i.mover` (`display: none`), and upstream `folder.view3` only called `sortable('refresh')` which failed silently if Unraid had not initialized `sortable` yet.
+  - *Fix:* Updated `docker.js` to self-initialize `$('#docker_list').sortable()` if uninitialized and persist order on `stop: fv3SyncDockerOrder`. Updated `folder-common.css` with explicit `#docker_list tr.sortable i.mover { display: inline-block !important; cursor: grab; }`.
 
 ---
 
