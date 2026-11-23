@@ -96,6 +96,18 @@ flowchart LR
 - [x] **Step 4.1:** Created standalone GitHub Actions build & release workflow (`.github/workflows/release-package.yml`).
 - [x] **Step 4.2:** Automated Slackware `.txz` package creation and dynamic `.plg` XML manifest updating with MD5 checksum verification.
 - [x] **Step 4.3:** Tested full build pipeline locally with `pkg_build.sh`.
+- [x] **Step 4.4:** Resolved Unraid webGUI plugin discovery (`/var/log/plugins/folder.view3.plg`) and legacy `docker.folder` backup migration (`foldersVersion: 4.4` schema mapping).
+
+---
+
+## 🛠️ Unraid Deployment & Diagnostics Log
+
+- **Issue 1: Plugin Not Listed in Unraid WebGUI**
+  - *Cause:* Unraid displays installed plugins strictly from `/var/log/plugins/*.plg`. A failed `plugin install` command cleans up and deletes `/boot/config/plugins/folder.view3.plg`, leaving `/var/log/plugins/` empty.
+  - *Fix:* Ensure `folder.view3.plg` is placed in `/var/log/plugins/folder.view3.plg` and `/boot/config/plugins/folder.view3.plg`.
+- **Issue 2: Folders Appear but Dockers Not Assigned (Empty Folders)**
+  - *Cause:* Legacy `docker.folderfolders.backup.json` wraps folders under a top-level `"folders"` key alongside `"foldersVersion"` and `"settings"`. Copying this raw file to `/boot/config/plugins/folder.view3/docker.json` caused FolderView to treat the top-level keys as empty folders (`folders`, `settings`), ignoring the real folders nested underneath.
+  - *Fix:* Run the migration command to lift nested folders up to the root level, clean `ct-` prefixes from container arrays, and map preview settings.
 
 ---
 
