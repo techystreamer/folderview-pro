@@ -412,6 +412,19 @@ tr.folder-child-hidden {
     display: none !important;
 }
 
+/* FolderView Pro: Persistent Mover Handles for Drag & Drop */
+#docker_list tr.sortable i.mover,
+#kvm_list tr.sortable i.mover {
+    display: inline-block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    cursor: grab;
+}
+#docker_list tr.sortable i.mover:active,
+#kvm_list tr.sortable i.mover:active {
+    cursor: grabbing;
+}
+
 tr.folder-element {
     transition: background-color 0.15s ease-in-out;
 }

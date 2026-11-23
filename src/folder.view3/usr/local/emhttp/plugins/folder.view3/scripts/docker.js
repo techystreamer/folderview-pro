@@ -189,7 +189,26 @@ const createFolders = async () => {
         }
     }
 
-    try { $('#docker_list').sortable('refresh'); } catch(e) {}
+    try {
+        if (!$('#docker_list').data('ui-sortable')) {
+            $('#docker_list').sortable({
+                handle: 'i.mover',
+                items: 'tr.sortable',
+                axis: 'y',
+                opacity: 0.7,
+                stop: function() {
+                    if (typeof fv3SyncDockerOrder === 'function') {
+                        fv3SyncDockerOrder();
+                    }
+                }
+            });
+        } else {
+            $('#docker_list').sortable('refresh');
+        }
+        $('i.mover').css({ display: 'inline-block', visibility: 'visible', opacity: 1 });
+    } catch(e) {
+        fv3DebugWarn('createFolders', 'sortable refresh/init error:', e);
+    }
 
     // FolderView Pro: Attach single high-performance observer to #docker_list
     const dockerListEl = document.getElementById('docker_list');
