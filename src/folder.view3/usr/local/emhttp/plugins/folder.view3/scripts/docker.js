@@ -18,6 +18,7 @@ let fv3OrderSyncAsked = false;
 // Folder rendering — orchestrate (createFolders) and per-folder build (createFolder)
 const createFolders = async () => {
     fv3Debug('createFolders', 'Entry');
+    const scrollPos = window.scrollY || document.documentElement.scrollTop || 0;
     if (window.fv3Mark) window.fv3Mark('createFolders-start');
     await fv3LoadFolderDefaults();
     const prom = await fv3Folders.answers();
@@ -89,12 +90,16 @@ const createFolders = async () => {
         folderobserver = undefined;
     }
 
-    folderobserver = new MutationObserver((mutationList, observer) => {
-        fv3Debug('folderobserver', 'Mutation observed', mutationList);
+    folderobserver = new MutationObserver((mutationList) => {
         for (const mutation of mutationList) {
-            if(/^load-/.test(mutation.target.id)) {
-                fv3Debug('folderobserver', 'Target ID matches /^load-/', mutation.target.id, mutation.target.className);
-                $('i#folder-' + mutation.target.id).attr('class', mutation.target.className)
+            if (mutation.type === 'attributes' && mutation.target) {
+                const targetId = mutation.target.id;
+                if (targetId && /^load-/.test(targetId)) {
+                    const previewIcon = document.getElementById('folder-' + targetId);
+                    if (previewIcon && previewIcon.className !== mutation.target.className) {
+                        previewIcon.className = mutation.target.className;
+                    }
+                }
             }
         }
     });
@@ -185,6 +190,26 @@ const createFolders = async () => {
     }
 
     try { $('#docker_list').sortable('refresh'); } catch(e) {}
+
+    // FolderView Pro: Attach single high-performance observer to #docker_list
+    const dockerListEl = document.getElementById('docker_list');
+    if (dockerListEl && folderobserver) {
+        folderobserver.observe(dockerListEl, {
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class']
+        });
+        fv3Debug('createFolders', 'Attached folderobserver to #docker_list root.');
+    }
+
+    // FolderView Pro: Restore scroll position to prevent jumps during background polls
+    if (scrollPos > 0) {
+        requestAnimationFrame(() => {
+            if (Math.abs((window.scrollY || document.documentElement.scrollTop || 0) - scrollPos) > 5) {
+                window.scrollTo({ top: scrollPos, behavior: 'instant' });
+            }
+        });
+    }
 
     fv3Debug('createFolders', 'Dispatching docker-post-folders-creation event.');
     folderEvents.dispatchEvent(new CustomEvent('docker-post-folders-creation', {detail: {
@@ -639,10 +664,7 @@ const createFolder = (folder, id, positionInMainOrder, liveOrderArray, container
     folder.containers = newFolder;
     fv3Debug('createFolder', id, 'Replaced folder.containers with newFolder:', JSON.parse(JSON.stringify(newFolder)));
 
-    $(`tr.folder-id-${id} div.folder-storage span.outer`).get().forEach((e) => {
-        folderobserver.observe(e, folderobserverConfig);
-    });
-    fv3Debug('createFolder', id, 'Attached folderobserver to .folder-storage span.outer elements.');
+    // FolderView Pro: folderobserver observes #docker_list root, no per-element attachments needed
     $(`tr.folder-id-${id} div.folder-preview > span`).wrap('<div class="folder-preview-wrapper"></div>');
     fv3Debug('createFolder', id, 'Wrapped preview spans with .folder-preview-wrapper.');
     fv3SetupPreviewMode(folder, id, globalFolders);
