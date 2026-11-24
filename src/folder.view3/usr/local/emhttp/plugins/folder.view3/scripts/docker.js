@@ -196,9 +196,25 @@ const createFolders = async () => {
                 items: 'tr.sortable',
                 axis: 'y',
                 opacity: 0.7,
-                stop: function() {
-                    if (typeof fv3SyncDockerOrder === 'function') {
-                        fv3SyncDockerOrder();
+                update: function() {
+                    let names = '';
+                    $('#docker_list > tr').each(function() {
+                        let name = '';
+                        if ($(this).hasClass('folder')) {
+                            const match = $(this).attr('class').match(/folder-id-([^\s]+)/);
+                            if (match) name = 'folder-' + match[1];
+                        } else if ($(this).attr('id') && $(this).attr('id').startsWith('ct-')) {
+                            name = $(this).attr('id').replace('ct-', '');
+                        } else {
+                            name = $(this).find('.appname').text().trim();
+                        }
+                        if (name) {
+                            names += name + ';';
+                        }
+                    });
+                    if (names) {
+                        fv3Debug('sortableUpdate', 'Saving new Docker order', names);
+                        $.post('/plugins/dynamix.docker.manager/include/UserPrefs.php', { names: names });
                     }
                 }
             });
