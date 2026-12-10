@@ -20,7 +20,7 @@ fi
 
 CWD=`pwd`
 tmpbase="$CWD/tmp"
-plgfile="$CWD/folder.view3.plg"
+plgfile="$CWD/folderview.pro.plg"
 OUT="$CWD/dist"
 
 # Usage: pkg_build.sh --version YYYY.MM.DD[.N] [--branch main|beta] [--out DIR]
@@ -46,9 +46,9 @@ tmpdir=$(mktemp -d "$tmpbase/tmp.XXXXXX")
 # set -e can exit anywhere below: drop this build's folder, and tmp/ itself once empty, leaving dist/ to inspect
 trap 'rm -rf -- "$tmpdir"; rmdir "$tmpbase" 2>/dev/null || true' EXIT
 OUT=$(cd "$OUT" && pwd)  # tar runs from the temp dir, so a relative --out would land there
-filename="$OUT/folder.view3-$version-x86_64-1.txz"
+filename="$OUT/folderview.pro-$version-x86_64-1.txz"
 
-cd "$CWD/src/folder.view3"
+cd "$CWD/src/folderview.pro"
 CP_PARENTS "$tmpdir"
 
 # Verify files were copied

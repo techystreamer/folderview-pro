@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Containers>
+  <Plugin>True</Plugin>
+  <PluginURL>https://raw.githubusercontent.com/techystreamer/folderview-pro/main/folderview.pro.plg</PluginURL>
+  <PluginAuthor>techystreamer</PluginAuthor>
+  <Beta>False</Beta>
+  <Category>Tools:System Productivity:</Category>
+  <Name>FolderView Pro</Name>
+  <Description>
+    FolderView Pro is a modernized, high-performance Docker and VM folder manager for Unraid 7.x.
+
+    Key Highlights:
+    - Zero-flicker CSS visibility toggling with a single root MutationObserver (eliminates DOM row-reparenting stutters, scroll jumps, and long-session memory leaks).
+    - Smart Auto-Grouping Rules with built-in presets (tag:arr, tag:media, tag:downloaders, tag:networking, tag:automation, tag:database, tag:monitoring), dynamic network rules (net:*), and case-insensitive regex matching against both container name and image.
+    - Native Docker Compose stack discovery (compose:*) using com.docker.compose.project labels.
+    - Persistent drag-and-drop folder and container reordering synced directly to Unraid UserPrefs.php.
+    - Seamless first-time migration of existing folder.view3 configurations and dual label compatibility (folderview.pro and folder.view3).
+
+    Note: Uninstall legacy folder.view / folder.view2 / folder.view3 plugins after installing FolderView Pro (your existing folder.view3 layout is migrated automatically on first install).
+  </Description>
+  <Support>https://forums.unraid.net/topic/REPLACE-WITH-YOUR-FORUM-THREAD-ID/</Support>
+  <Project>https://github.com/techystreamer/folderview-pro</Project>
+  <Icon>https://raw.githubusercontent.com/techystreamer/folderview-pro/main/ca-template/icon.svg</Icon>
+  <Date>2026-12-09</Date>
+  <MinVer>7.0.0</MinVer>
+  <TemplateURL>https://raw.githubusercontent.com/techystreamer/unraid-ca-templates/main/plugins/folderview.pro.xml</TemplateURL>
+</Containers>

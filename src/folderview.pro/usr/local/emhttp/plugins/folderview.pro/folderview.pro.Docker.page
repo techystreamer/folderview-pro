@@ -1,0 +1,41 @@
+Menu="Docker"
+Icon="folder-open-o"
+Type="xmenu"
+Tabs="true"
+Markdown="false"
+---
+<?php
+$type = 'docker';
+require_once('/usr/local/emhttp/plugins/folderview.pro/langs/script.php');
+?>
+<!-- Anti-FOUC: hide the native container list until FV3 builds folders (revealed via fv3-docker-ready in customEvents.js); 8s failsafe reveals it if the JS bundle never runs -->
+<style>@media screen{html:not(.fv3-docker-ready) #docker_containers tbody#docker_list{visibility:hidden}}</style>
+<script>setTimeout(function(){document.documentElement.classList.add('fv3-docker-ready')},8000)</script>
+<script>
+    $(document).ready(() => {
+        // Prevent duplicate buttons if a legacy folder.view is still installed or multiple scripts run
+        $('input[value="Add Folder"]:not(.fv3-add-folder-btn)').remove();
+        if (!$('.fv3-add-folder-btn').length) {
+            var $btn = $(`<input type="button" class="fv3-add-folder-btn" onclick="createFolderBtn()" value="Add Folder" data-i18n="[value]add-folder">`);
+            if ($('.js-actions').length) { $btn.prependTo('.js-actions'); } else { $btn.insertBefore('input[value="Add Container"]'); }
+        }
+        // script.php calls folderi18n again once the pack loads, so it must only translate
+        folderi18n = () => {
+            $('body').i18n();
+            $('[type="button"]').i18n();
+        }
+        folderi18n();
+    });
+</script>
+<script src="<?php autov('/plugins/folderview.pro/scripts/include/customEvents.js')?>"></script>
+<script src="<?php autov('/plugins/folderview.pro/scripts/debug.js')?>"></script>
+<script src="<?php autov('/plugins/folderview.pro/scripts/shared.js')?>"></script>
+<?php require_once('/usr/local/emhttp/plugins/folderview.pro/scripts/custom.php') ?>
+
+<script src="<?php autov('/plugins/folderview.pro/scripts/include/chart.min.js')?>"></script>
+<script src="<?php autov('/plugins/folderview.pro/scripts/advanced-preview.js')?>"></script>
+<script defer src="<?php autov('/plugins/folderview.pro/scripts/docker.js')?>"></script>
+
+<link rel="stylesheet" href="<?php autov('/plugins/folderview.pro/styles/folder-common.css')?>">
+<link rel="stylesheet" href="<?php autov('/plugins/folderview.pro/styles/docker.css')?>">
+<?php require_once('/usr/local/emhttp/plugins/folderview.pro/styles/custom.php') ?>
