@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Maintainer>
+  <Icon>https://raw.githubusercontent.com/techystreamer/unraid-ca-templates/main/icon.svg</Icon>
+  <Profile>
+    Unraid plugins and quality-of-life tools by techystreamer, including FolderView Pro — a modernized, high-performance Docker and VM folder manager for Unraid 7.x.
+  </Profile>
+  <WebPage>https://github.com/techystreamer</WebPage>
+</Maintainer>

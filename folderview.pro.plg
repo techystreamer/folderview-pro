@@ -1,0 +1,123 @@
+<?xml version="1.0" standalone="yes"?>
+<!DOCTYPE PLUGIN [
+<!ENTITY name "folderview.pro">
+<!ENTITY author "techystreamer">
+<!ENTITY github "&author;/folderview-pro">
+<!ENTITY launch "Settings/FolderViewPro">
+<!ENTITY plugdir "/usr/local/emhttp/plugins/&name;">
+<!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
+<!ENTITY version "2026.12.09">
+<!ENTITY md5 "07df4688882eecb0900e18a10fedae5f">
+<!ENTITY pkgname "&name;-&version;-x86_64-1">
+]>
+
+<PLUGIN name="&name;" author="&author;" version="&version;" launch="&launch;" pluginURL="&pluginURL;" icon="folder-open-o" support="https://github.com/techystreamer/folderview-pro/issues" min="7.0.0">
+    <CHANGES>
+After installing or updating, hard-refresh your browser (Ctrl/Cmd+Shift+R) if the Docker/VM page does not display properly.
+
+###2026.12.09
+- Initial standalone Community Applications release of FolderView Pro (`folderview.pro`)
+- Performance Overhaul: Replaced DOM-destructive row reparenting with CSS class toggling and a single root MutationObserver (zero layout thrashing, zero scroll jump)
+- Smart Auto-Grouping Rules: Built-in presets (`tag:arr`, `tag:media`, `tag:downloaders`, `tag:networking`, `tag:automation`, `tag:database`, `tag:monitoring`), dynamic network rules (`net:*`), and case-insensitive regex matching against container name and image
+- Native Docker Compose Stack Integration: Auto-discovers active `com.docker.compose.project` labels with `compose:*` rules
+- Drag-and-Drop Sortable Persistence: Self-initializing jQuery UI sortable with persistent mover handles and automatic saving to Unraid `UserPrefs.php` for both Docker and VMs
+- Seamless Migration: Automatically imports existing `folder.view3` folders/settings on first install and maintains backwards compatibility with both `folderview.pro` and `folder.view3` Docker labels
+    </CHANGES>
+
+    <!-- Conflict check: warn cleanly if folder.view3 is simultaneously installed -->
+    <FILE Run="/bin/bash">
+        <INLINE>
+            if [ -f /var/log/plugins/folder.view3.plg ] || [ -f /boot/config/plugins/folder.view3.plg ]; then
+                echo ""
+                echo "  [!] NOTICE: folder.view3 is also installed."
+                echo "      Your folder.view3 configuration will be copied to folderview.pro."
+                echo "      Please uninstall folder.view3 from the Plugins tab to avoid duplicate folder UI."
+                echo ""
+            fi
+        </INLINE>
+    </FILE>
+
+    <!-- Package archive -->
+    <FILE Name="/boot/config/plugins/&name;/&pkgname;.txz" Run="upgradepkg --install-new --reinstall">
+        <URL>https://github.com/&github;/releases/download/v&version;/&pkgname;.txz</URL>
+        <MD5>&md5;</MD5>
+    </FILE>
+
+    <!-- Post install -->
+    <FILE Run="/bin/bash">
+        <INLINE>
+            # Only once the new package is in: clean up older archives
+            rm -f $(ls /boot/config/plugins/&name;/&name;*.txz 2>/dev/null | grep -v '&pkgname;')
+            for p in /var/log/packages/&name;-*; do
+                [ -e "$p" ] || continue
+                case "$(basename "$p")" in &pkgname;) continue;; esac
+                rm -f "$p"
+            done
+
+            mkdir -p /boot/config/plugins/&name;/styles
+            mkdir -p /boot/config/plugins/&name;/scripts
+
+            # Seamless first-time migration from folder.view3 if present
+            if [ ! -f /boot/config/plugins/&name;/docker.json ] &amp;&amp; [ -d /boot/config/plugins/folder.view3 ]; then
+                echo "  Migrating existing folder.view3 configuration to &name;..."
+                for cfg in docker.json vm.json order-docker.json order-vm.json settings.json organizer-registry.json; do
+                    [ -f "/boot/config/plugins/folder.view3/$cfg" ] &amp;&amp; cp -n "/boot/config/plugins/folder.view3/$cfg" "/boot/config/plugins/&name;/$cfg"
+                done
+                [ -d /boot/config/plugins/folder.view3/styles ] &amp;&amp; cp -rn /boot/config/plugins/folder.view3/styles/* /boot/config/plugins/&name;/styles/ 2>/dev/null || true
+                [ -d /boot/config/plugins/folder.view3/scripts ] &amp;&amp; cp -rn /boot/config/plugins/folder.view3/scripts/* /boot/config/plugins/&name;/scripts/ 2>/dev/null || true
+            fi
+
+            if [ -f /boot/config/plugins/&name;/version ]; then
+                ACTION="Updated"
+            else
+                ACTION="Installed"
+            fi
+            echo "&version;" > /boot/config/plugins/&name;/version
+
+            echo ""
+            echo "  ███████╗██╗   ██╗    ██████╗ ██████╗  ██████╗ "
+            echo "  ██╔════╝██║   ██║    ██╔══██╗██╔══██╗██╔═══██╗"
+            echo "  █████╗  ██║   ██║    ██████╔╝██████╔╝██║   ██║"
+            echo "  ██╔══╝  ╚██╗ ██╔╝    ██╔═══╝ ██╔══██╗██║   ██║"
+            echo "  ██║      ╚████╔╝     ██║     ██║  ██║╚██████╔╝"
+            echo "  ╚═╝       ╚═══╝      ╚═╝     ╚═╝  ╚═╝ ╚═════╝ "
+            echo ""
+            echo "  FolderView Pro — $ACTION"
+            echo "  Version: &version;"
+            echo ""
+            echo "  ──────────────────────────────────────────────────"
+            echo ""
+            echo "  Organize your Docker containers and VMs into fast,"
+            echo "  rule-based, Compose-aware collapsible folders with"
+            echo "  zero-flicker CSS rendering and drag-and-drop sorting."
+            echo ""
+            echo "  Maintained by: techystreamer (folderview.pro)"
+            echo "  Based on work by: chodeus (folder.view3), VladoPortos (folder.view2), scolcipitato (folder.view)"
+            echo ""
+            echo "  GitHub:  https://github.com/&github;"
+            echo "  Issues:  https://github.com/&github;/issues"
+            echo ""
+        </INLINE>
+    </FILE>
+
+    <!-- Remove the plugin -->
+    <FILE Run="/bin/bash" Method="remove">
+        <INLINE>
+            for p in /var/log/packages/&name;-*; do
+                [ -e "$p" ] || continue
+                removepkg "$(basename "$p")"
+            done
+            rm -rf &plugdir;
+            rm -rf /boot/config/plugins/&name;
+            for f in /boot/config/plugins/dockerMan/userprefs.cfg /boot/config/plugins/dynamix.vm.manager/userprefs.cfg; do
+                [ -f "$f" ] || continue
+                if awk -F'"' 'BEGIN{RS="\r\n|\n|\r"; n=0} $0 ~ /^[0-9]+="[^"]*"$/ { v=$2; if (v ~ /^folder-[A-Za-z0-9]+$/) if (length(v) >= 20) if (v ~ /[A-Z]/) if (v ~ /[a-z]/) next; printf "%d=\"%s\"%s", n, v, RT; n++; next } { printf "%s%s", $0, RT }' "$f" > "$f.fvpclean"; then
+                    mv "$f.fvpclean" "$f"
+                else
+                    rm -f "$f.fvpclean"
+                fi
+            done
+        </INLINE>
+    </FILE>
+
+</PLUGIN>
