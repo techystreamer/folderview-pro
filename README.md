@@ -63,7 +63,8 @@ Only one FolderView plugin should be installed at a time:
 
 ## Support & Issues
 
-Please report bugs or feedback for this fork at:
+Please post questions, feedback, or bug reports for this fork in:
+- **Unraid Support Forum:** https://forums.unraid.net/topic/201623-plugin-folderview-pro-smart-rules-compose-stacks-zero-flicker-folders-for-unraid-7x/
 - **GitHub Issues:** https://github.com/techystreamer/folderview-pro/issues
 
 *(Please do not report FolderView Pro issues on the upstream FolderView3 thread.)*

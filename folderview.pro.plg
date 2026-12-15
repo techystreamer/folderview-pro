@@ -11,7 +11,7 @@
 <!ENTITY pkgname "&name;-&version;-x86_64-1">
 ]>
 
-<PLUGIN name="&name;" author="&author;" version="&version;" launch="&launch;" pluginURL="&pluginURL;" icon="folder-open-o" support="https://github.com/techystreamer/folderview-pro/issues" min="7.0.0">
+<PLUGIN name="&name;" author="&author;" version="&version;" launch="&launch;" pluginURL="&pluginURL;" icon="folder-open-o" support="https://forums.unraid.net/topic/201623-plugin-folderview-pro-smart-rules-compose-stacks-zero-flicker-folders-for-unraid-7x/" min="7.0.0">
     <CHANGES>
 After installing or updating, hard-refresh your browser (Ctrl/Cmd+Shift+R) if the Docker/VM page does not display properly.
 
