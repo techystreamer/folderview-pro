@@ -143,33 +143,19 @@ const createFolders = async () => {
     applyVmZebra();
 
     try {
-        if (!$('#kvm_list').data('ui-sortable')) {
-            $('#kvm_list').sortable({
-                handle: 'i.mover',
-                items: 'tr.sortable',
-                axis: 'y',
-                opacity: 0.7,
-                update: function() {
-                    let names = '';
-                    $('#kvm_list > tr').each(function() {
-                        let name = '';
-                        if ($(this).hasClass('folder')) {
-                            const match = $(this).attr('class').match(/folder-id-([^\s]+)/);
-                            if (match) name = 'folder-' + match[1];
-                        } else {
-                            name = $(this).find('.folder-appname-id').text().trim() || $(this).find('td.vm-name .appname').text().trim();
-                        }
-                        if (name) names += name + ';';
-                    });
-                    if (names) $.post('/plugins/dynamix.vm.manager/include/UserPrefs.php', { names: names });
-                }
-            });
+        const $list = $('#kvm_list');
+        if ($list.data('ui-sortable')) {
+            $list.sortable('refresh');
+            if (!$list.sortable('option', 'disabled')) {
+                $list.find('tr.folder i.mover').show();
+            } else {
+                $list.find('tr.folder i.mover').hide();
+            }
         } else {
-            $('#kvm_list').sortable('refresh');
+            $list.find('tr.folder i.mover').hide();
         }
-        $('#kvm_list i.mover').css({ display: 'inline-block', visibility: 'visible', opacity: 1 });
     } catch(e) {
-        fv3DebugWarn('createFolders', 'vm sortable error:', e);
+        fv3DebugWarn('createFolders', 'vm sortable refresh error:', e);
     }
 
     let maxNameWidth = 0;

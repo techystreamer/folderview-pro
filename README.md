@@ -15,8 +15,8 @@ A community fork of **[FolderView3](https://github.com/chodeus/folder.view3)** f
 
 ## Screenshots & What's New
 
-### 1. Persistent Drag-and-Drop Reordering & Zero-Flicker Folders (Docker & VM Tabs)
-FolderView Pro keeps the orange **drag-and-drop mover handles (`↕`)** permanently visible and immediately draggable on both the **Docker** and **VM** tabs using a self-initializing jQuery UI sortable controller. Whenever you drag folders or containers into a new order, the layout is automatically persisted straight back to Unraid's `UserPrefs.php` — surviving refreshes and reboots.
+### 1. Drag-and-Drop Reordering & Zero-Flicker Folders (Docker & VM Tabs)
+FolderView Pro integrates cleanly with Unraid's native **Lock / Unlock** button on both the **Docker** and **VM** tabs. While locked, rows stay safely locked in place; click Unraid's **Unlock** icon to reveal the orange **drag-and-drop mover handles (`↕`)** and drag folders or containers into any order, automatically persisting straight back to Unraid's `UserPrefs.php` and server-side autostart order.
 
 ![FolderView Pro — Persistent Drag-and-Drop Mover Handles and Zero-Flicker Folder List](docs/screenshots/drag-and-drop-folders.png)
 

@@ -15,6 +15,10 @@
     <CHANGES>
 After installing or updating, hard-refresh your browser (Ctrl/Cmd+Shift+R) if the Docker/VM page does not display properly.
 
+###2026.12.16
+- Fixed Unraid Lock/Unlock button compatibility on Docker and VM pages: removed forced sortable initialization and `!important` mover-handle visibility on initial load so locked lists stay properly locked until unlocked
+- Added full server-side PHP parity for Smart Auto-Grouping rules (`tag:*`, `net:*`, `compose:*`, and case-insensitive name/image regex) in `lib.order.php` and `read_membership.php` so autostart order and saved `userprefs.cfg` stay 100% synchronized with the Docker UI
+
 ###2026.12.09
 - Initial standalone Community Applications release of FolderView Pro (`folderview.pro`)
 - Performance Overhaul: Replaced DOM-destructive row reparenting with CSS class toggling and a single root MutationObserver (zero layout thrashing, zero scroll jump)

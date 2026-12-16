@@ -271,9 +271,59 @@
         return array_values(array_unique(array_merge($saved, $ids)));
     }
 
+    // Server-side parity with window.fv3MatchesSmartRule (shared.js): supports tag:*, net:*, compose:*,
+    // and case-insensitive regex against both container name and image repository so autostart/order agrees with the UI.
+    function fv3_matches_smart_rule(string $pattern, string $name, array $meta = []): bool {
+        static $presets = [
+            'tag:arr'         => '/(radarr|sonarr|lidarr|prowlarr|bazarr|readarr|whisparr|tdarr|unpackerr)/i',
+            'tag:media'       => '/(plex|jellyfin|emby|kodi|tautulli|overseerr|jellyseerr|navidrome|audiobookshelf)/i',
+            'tag:downloaders' => '/(qbittorrent|transmission|deluge|sabnzbd|nzbget|aria2|jdownloader)/i',
+            'tag:networking'  => '/(wireguard|tailscale|cloudflared|adguard|pihole|nginx|traefik|caddy|swag|openvpn)/i',
+            'tag:automation'  => '/(homeassistant|home-assistant|zigbee2mqtt|nodered|esphome|mosquitto|mqtt)/i',
+            'tag:database'    => '/(postgres|mariadb|mysql|redis|mongodb|influxdb)/i',
+            'tag:monitoring'  => '/(grafana|prometheus|uptime-kuma|glances|netdata|dozzle)/i',
+        ];
+        $trimmed = trim($pattern);
+        if ($trimmed === '') { return false; }
+        $image = is_string($meta['image'] ?? null) ? $meta['image'] : '';
+
+        // 1. Tag presets (single or comma-separated)
+        foreach (explode(',', $trimmed) as $rawTok) {
+            $tok = strtolower(trim($rawTok));
+            if (isset($presets[$tok])) {
+                $re = $presets[$tok];
+                if (@preg_match($re, $name) === 1) { return true; }
+                if ($image !== '' && @preg_match($re, $image) === 1) { return true; }
+            }
+        }
+
+        // 2. Network rule: net:<network_name>
+        if (stripos($trimmed, 'net:') === 0) {
+            $targetNet = strtolower(trim(substr($trimmed, 4)));
+            if ($targetNet !== '' && isset($meta['networks']) && is_array($meta['networks'])) {
+                foreach ($meta['networks'] as $net) {
+                    if (is_string($net) && strpos(strtolower($net), $targetNet) !== false) { return true; }
+                }
+            }
+        }
+
+        // 3. Docker Compose stack rule: compose:<stack_name>
+        if (stripos($trimmed, 'compose:') === 0) {
+            $stackName = strtolower(trim(substr($trimmed, 8)));
+            $compose = is_string($meta['compose'] ?? null) ? strtolower($meta['compose']) : '';
+            if ($stackName !== '' && $compose === $stackName) { return true; }
+        }
+
+        // 4. Case-insensitive regex against container name and image
+        $regex = '/' . str_replace('/', '\/', $trimmed) . '/i';
+        if (@preg_match($regex, $name) === 1) { return true; }
+        if ($image !== '' && @preg_match($regex, $image) === 1) { return true; }
+        return false;
+    }
+
     // Membership, explicit > label > regex (#46/#55), for syncContainerOrder and read_membership.php alike (#61). $prefs orders regex
     // and label members as the page lists them (fv3_live_order), and folders as it draws them: of two regex matches, the first drawn wins
-    function fv3_compute_folder_membership(array $folders, array $allContainerNames, array $ctLabels, array $prefs = []): array {
+    function fv3_compute_folder_membership(array $folders, array $allContainerNames, array $ctLabels, array $prefs = [], array $ctMeta = []): array {
         $live = fv3_live_order($allContainerNames, $prefs);
         // One malformed entry is dropped or filled in, not allowed to abort every folder's sync
         $folders = fv3_normalize_folders($folders);
@@ -298,9 +348,8 @@
             // is_string + trim, not empty(): empty("0") is true, so a regex of "0" was dropped while docker.js applied it; the type
             // check mirrors docker.js and keeps a non-string regex from fataling trim()
             if (is_string($folder['regex'] ?? null) && trim($folder['regex']) !== '') {
-                $regex = '/' . str_replace('/', '\/', $folder['regex']) . '/';
                 foreach ($live as $name) {
-                    if (@preg_match($regex, $name) && !in_array($name, $members, true) && !in_array($name, $explicitAssigned, true)) {
+                    if (fv3_matches_smart_rule($folder['regex'], $name, $ctMeta[$name] ?? []) && !in_array($name, $members, true) && !in_array($name, $explicitAssigned, true)) {
                         $members[] = $name;
                     }
                 }
@@ -503,13 +552,14 @@
         // Corrupt folder config must not be read as no folders
         if ($folders === null) { return $stop('the folder config could not be read'); }
 
-        $ctLabels = fv3_read_container_labels($dockerClient, $allContainerNames);
+        $ctMeta = [];
+        $ctLabels = fv3_read_container_labels($dockerClient, $allContainerNames, $ctMeta);
         // Fail closed: without label claims, label-assigned containers would be written back out as unassigned
         if ($ctLabels === null) { return $stop('the container labels could not be read'); }
         $prefs = fv3_docker_prefs();
         // The page's order cannot be worked out then, so both files stay as they are
         if ($prefs === null) { return $stop("Unraid's saved Docker order (userprefs.cfg) could not be read"); }
-        $membership = fv3_compute_folder_membership($folders, $allContainerNames, $ctLabels, $prefs);
+        $membership = fv3_compute_folder_membership($folders, $allContainerNames, $ctLabels, $prefs, $ctMeta);
         // Each file is put in order on its own: one that fails does not hold the other back
         return array_values(array_filter([
             fv3_sync_user_prefs($prefs, $membership),
@@ -547,10 +597,11 @@
         $names = $ctNames['names'];
         $folders = fv3_read_json_strict("$configDir/docker.json");
         if ($folders === null) return 'the folder config could not be read';
-        $labels = fv3_read_container_labels($dockerClient, $names);
+        $ctMeta = [];
+        $labels = fv3_read_container_labels($dockerClient, $names, $ctMeta);
         if ($labels === null) return 'the container labels could not be read';
         // A restore's order copy names containers too: regex and label members keep its order, the rest Docker's list order (A-Z with none)
-        $membership = fv3_compute_folder_membership($folders, $names, $labels, array_values(array_filter($first, fn($e) => is_string($e) && in_array($e, $names, true))));
+        $membership = fv3_compute_folder_membership($folders, $names, $labels, array_values(array_filter($first, fn($e) => is_string($e) && in_array($e, $names, true))), $ctMeta);
         // Each folder after its members, as the page lists them; the rest as the page draws it with nothing saved (A-Z)
         $out = [];
         foreach ($first as $entry) {

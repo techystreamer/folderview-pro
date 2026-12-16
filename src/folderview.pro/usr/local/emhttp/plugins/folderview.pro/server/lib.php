@@ -406,8 +406,9 @@
     // carries no Labels, so read the same raw endpoint readInfo() uses. Returns null on a
     // failed/partial/unnamed read so callers fail closed rather than treat label-assigned
     // containers as unassigned (#214 class).
-    function fv3_read_container_labels(DockerClient $dockerClient, array $allContainerNames): ?array {
+    function fv3_read_container_labels(DockerClient $dockerClient, array $allContainerNames, ?array &$ctMeta = null): ?array {
         $ctLabels = [];
+        $metaOut = [];
         $rawCts = fv3_docker_quiet(fn() => $dockerClient->getDockerJSON("/containers/json?all=1"));
         if (!is_array($rawCts)) {
             fv3_debug_log("fv3_read_container_labels: read unavailable");
@@ -425,6 +426,24 @@
             $answered[$rcName] = true;
             $rcLabel = $rc['Labels']['folderview.pro'] ?? $rc['Labels']['folder.view3'] ?? '';
             if (is_string($rcLabel) && $rcLabel !== '') { $ctLabels[$rcName] = $rcLabel; }
+
+            // Collect image, network names, and Compose project for server-side smart rule parity (tag:, net:, compose:)
+            $networks = [];
+            if (isset($rc['NetworkSettings']['Networks']) && is_array($rc['NetworkSettings']['Networks'])) {
+                foreach (array_keys($rc['NetworkSettings']['Networks']) as $netName) {
+                    if (is_string($netName) && $netName !== '') { $networks[] = $netName; }
+                }
+            }
+            $hostNet = $rc['HostConfig']['NetworkMode'] ?? '';
+            if (is_string($hostNet) && $hostNet !== '' && !in_array($hostNet, $networks, true)) {
+                $networks[] = $hostNet;
+            }
+            $compose = $rc['Labels']['com.docker.compose.project'] ?? '';
+            $metaOut[$rcName] = [
+                'image' => is_string($rc['Image'] ?? null) ? $rc['Image'] : '',
+                'networks' => $networks,
+                'compose' => is_string($compose) ? $compose : '',
+            ];
         }
         // Identity, not cardinality: a same-size response (concurrent rename between the two
         // Docker reads) would leave a container with no label answer and place it as unassigned.
@@ -434,6 +453,7 @@
                 return null;
             }
         }
+        $ctMeta = $metaOut;
         return $ctLabels;
     }
 

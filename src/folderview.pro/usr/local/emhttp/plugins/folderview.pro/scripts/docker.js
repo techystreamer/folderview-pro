@@ -190,40 +190,19 @@ const createFolders = async () => {
     }
 
     try {
-        if (!$('#docker_list').data('ui-sortable')) {
-            $('#docker_list').sortable({
-                handle: 'i.mover',
-                items: 'tr.sortable',
-                axis: 'y',
-                opacity: 0.7,
-                update: function() {
-                    let names = '';
-                    $('#docker_list > tr').each(function() {
-                        let name = '';
-                        if ($(this).hasClass('folder')) {
-                            const match = $(this).attr('class').match(/folder-id-([^\s]+)/);
-                            if (match) name = 'folder-' + match[1];
-                        } else if ($(this).attr('id') && $(this).attr('id').startsWith('ct-')) {
-                            name = $(this).attr('id').replace('ct-', '');
-                        } else {
-                            name = $(this).find('.appname').text().trim();
-                        }
-                        if (name) {
-                            names += name + ';';
-                        }
-                    });
-                    if (names) {
-                        fv3Debug('sortableUpdate', 'Saving new Docker order', names);
-                        $.post('/plugins/dynamix.docker.manager/include/UserPrefs.php', { names: names });
-                    }
-                }
-            });
+        const $list = $('#docker_list');
+        if ($list.data('ui-sortable')) {
+            $list.sortable('refresh');
+            if (!$list.sortable('option', 'disabled')) {
+                $list.find('tr.folder i.mover').show();
+            } else {
+                $list.find('tr.folder i.mover').hide();
+            }
         } else {
-            $('#docker_list').sortable('refresh');
+            $list.find('tr.folder i.mover').hide();
         }
-        $('i.mover').css({ display: 'inline-block', visibility: 'visible', opacity: 1 });
     } catch(e) {
-        fv3DebugWarn('createFolders', 'sortable refresh/init error:', e);
+        fv3DebugWarn('createFolders', 'sortable refresh error:', e);
     }
 
     // FolderView Pro: Attach single high-performance observer to #docker_list

@@ -412,16 +412,13 @@ tr.folder-child-hidden {
     display: none !important;
 }
 
-/* FolderView Pro: Persistent Mover Handles for Drag & Drop */
-#docker_list tr.sortable i.mover,
-#kvm_list tr.sortable i.mover {
-    display: inline-block !important;
-    visibility: visible !important;
-    opacity: 1 !important;
+/* FolderView Pro: Respect Unraid Lock Button — only show grab cursor when sortable is unlocked */
+#docker_list.ui-sortable:not(.ui-sortable-disabled) tr.sortable i.mover,
+#kvm_list.ui-sortable:not(.ui-sortable-disabled) tr.sortable i.mover {
     cursor: grab;
 }
-#docker_list tr.sortable i.mover:active,
-#kvm_list tr.sortable i.mover:active {
+#docker_list.ui-sortable:not(.ui-sortable-disabled) tr.sortable i.mover:active,
+#kvm_list.ui-sortable:not(.ui-sortable-disabled) tr.sortable i.mover:active {
     cursor: grabbing;
 }
 
