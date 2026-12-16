@@ -6,8 +6,8 @@
 <!ENTITY launch "Settings/FolderViewPro">
 <!ENTITY plugdir "/usr/local/emhttp/plugins/&name;">
 <!ENTITY pluginURL "https://raw.githubusercontent.com/&github;/main/&name;.plg">
-<!ENTITY version "2026.12.09">
-<!ENTITY md5 "f5e9601413b75db3c51178bcafa3a850">
+<!ENTITY version "2026.12.16">
+<!ENTITY md5 "9987892a73e3ed2f0ca1e172ded79f50">
 <!ENTITY pkgname "&name;-&version;-x86_64-1">
 ]>
 
